@@ -54,7 +54,7 @@ Search functionality supports multi-term queries (comma-separated) and filters b
 - Every route is prerendered at build time. `src/entry-server.tsx` renders `AppShell` (from `src/App.tsx`) with `StaticRouter`; `src/main.tsx` hydrates in the browser and falls back to a fresh render in app modes (PWA/TWA/native).
 - Components must be SSR-safe: no `window`/`document`/`localStorage` access during render or in `useState` initialisers (use effects). Render output must be deterministic (no `new Date()` in JSX).
 - `react-helmet-async` owns all per-page head tags. `index.html` must not contain a `<title>`, description, canonical or robots tag. Do not add a custom `manualChunks` function to `vite.config.ts`: under Rolldown it duplicated React and silently broke Helmet in production (Aug 2026).
-- Vercel serves the static files with `cleanUrls` + `trailingSlash: false`; unknown URLs get a real 404 from `dist/404.html`. E-code URL variants (`/e622`, `/ecode/E622`) are 301-redirected in `vercel.json`.
+- Cloudflare Pages serves the static files (extensionless URLs); unknown URLs get a real 404 from `dist/404.html`. E-code URL variants (`/e622`, `/ecode/E622`) are 308-redirected in `functions/_middleware.js`, limited to the paths in `public/_routes.json`. Cache headers live in `public/_headers`.
 - SEO copy rules live in `src/utils/seoHelpers.tsx` (title/H1 lead with the common name when short, meta = verdict + reason + foods, `getHalalReason` from curated `halalNotes` or origin). Bump `SITE_LAST_REVIEWED` when data is reviewed.
 
 #### PWA Implementation
